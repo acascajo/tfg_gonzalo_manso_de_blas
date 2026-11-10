@@ -136,7 +136,7 @@ def main():
     experimentos = {"e2_dia": solo_train, "e2b_visibles": lo_visible}
     nombres = ["log_importe_usd"] + [f"origen_{p}" for p in PERFIL] + [f"destino_{p}" for p in PERFIL]
     tr, va, te = split == 0, split == 1, split == 2
-    peso = peso_clase(y[tr])
+    peso = float(cfg["peso"]) if "peso" in cfg else peso_clase(y[tr])
     print(f"train {int(tr.sum())} | val {int(va.sum())} | test {int(te.sum())} | peso {peso:.1f}\n")
 
     for nombre, P_por_fila in experimentos.items():

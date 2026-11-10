@@ -9,6 +9,7 @@ from src.models.baseline import peso_clase, col_to_index, entrenar_xgboost, punt
 
 ROOT = Path(__file__).resolve().parents[1]
 
+
 def main():
     config = None
     p = argparse.ArgumentParser()
@@ -26,9 +27,11 @@ def main():
     validation = split == 1
     test = split == 2
 
-    peso = peso_clase(y[train])
+    peso = float(config["peso"]) if "peso" in config else peso_clase(y[train]) 
 
     salida = ROOT / config["salida"]
+
+    salida.mkdir(parents=True, exist_ok=True)
 
     print(f"train {int(train.sum())} | val {int(validation.sum())} | test {int(test.sum())} | peso {peso:.1f}")
 
