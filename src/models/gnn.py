@@ -17,6 +17,7 @@ import time
 
 import torch
 import torch.nn.functional as F
+from sklearn.metrics import average_precision_score
 from torch import nn
 from torch_geometric.loader import LinkNeighborLoader
 from torch_geometric.nn import GINEConv
@@ -128,3 +129,61 @@ def puntuar(modelo, loader, vista, data, inversas, device):
         p[batch.input_id] = torch.sigmoid(logits).cpu()   # cada probabilidad en la posición de su semilla
     assert not torch.isnan(p).any(), "hay semillas sin puntuar"
     return p.numpy(), time.perf_counter() - t0
+
+# --- Piezas compartidas por entrenar_gnn.py y optimizer/buscar_gnn.py ------------
+
+def construir(data, vista, m, device):
+    """Crea la GINEAristas con la sección `modelo` del YAML (oculto, capas, dropout, final_dropout)."""
+    n_x = data.x.size(1)                             # 4 (perfil de la cuenta)
+    n_e = vista["data"].edge_attr.size(1)            # 2 con inversas (importe, sentido)
+    return GINEAristas(n_x, n_e, **m).to(device)
+
+
+def cargadores(vs, c):
+    """Los tres cargadores con la sección `cargador` del YAML. Solo train baraja."""
+    return {nombre: cargador(vs[nombre], c["num_vecinos"],
+                             c["lote_train"] if nombre == "train" else c["lote_eval"],
+                             shuffle=(nombre == "train"))
+            for nombre in ("train", "val", "test")}
+
+
+def entrenar(modelo, loaders, vs, data, inversas, t, device, tras_epoca=None):
+    """Bucle de épocas con parada temprana según la AUC-PR de validación.
+
+    t: sección `entrenamiento` del YAML (epocas, paciencia, lr, pos_weight).
+    tras_epoca(epoca, auc_pr, mejor): opcional, se llama al acabar cada época
+        (Optuna lo usa para informar de la curva y, si toca, podar la prueba).
+    Devuelve un dict con la mejor AUC-PR de validación, su época, sus pesos
+    (en memoria) y el historial de épocas.
+    """
+    perdida = torch.nn.BCEWithLogitsLoss(pos_weight=torch.tensor(float(t["pos_weight"]), device=device))
+    optimizador = torch.optim.Adam(modelo.parameters(), lr=t["lr"])
+    y_va = vs["val"]["edge_label"].numpy()           # [S_val]
+
+    historial, mejor, mejor_epoca, mejores_pesos, sin_mejora = [], -1.0, 0, None, 0
+    for epoca in range(1, t["epocas"] + 1):
+        loss, t_tr = entrenar_epoca(modelo, loaders["train"], vs["train"], data, inversas,
+                                    optimizador, perdida, device)
+        p_va, t_va = puntuar(modelo, loaders["val"], vs["val"], data, inversas, device)
+        auc_pr = float(average_precision_score(y_va, p_va))
+        historial.append({"epoca": epoca, "perdida": loss, "auc_pr_val": auc_pr,
+                          "t_train": t_tr, "t_val": t_va})
+
+        marca = ""
+        if auc_pr > mejor:
+            mejor, mejor_epoca, sin_mejora = auc_pr, epoca, 0
+            mejores_pesos = {k: v.detach().clone() for k, v in modelo.state_dict().items()}
+            marca = "  <- mejor"
+        else:
+            sin_mejora += 1
+        print(f"  época {epoca:2d} | pérdida {loss:.4f} | AUC-PR val {auc_pr:.4f} "
+              f"(×{auc_pr / y_va.mean():.1f}) | {t_tr:.0f} s + {t_va:.0f} s{marca}", flush=True)
+
+        if tras_epoca is not None:
+            tras_epoca(epoca, auc_pr, mejor)
+        if sin_mejora >= t["paciencia"]:
+            print(f"  parada temprana: {t['paciencia']} épocas seguidas sin mejorar")
+            break
+
+    return {"auc_pr_val_mejor": mejor, "mejor_epoca": mejor_epoca,
+            "pesos": mejores_pesos, "historial": historial}
