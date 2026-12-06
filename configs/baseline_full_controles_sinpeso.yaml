@@ -1,5 +1,5 @@
-grafo: data\processed\amlworld_full_controles.pt
-salida: results\baseline\full_controles_sinpeso
+grafo: data/processed/amlworld_full_controles.pt
+salida: results/baseline/full_controles_sinpeso
 semillas: [0, 1, 2, 3, 4]
 peso: 1
 

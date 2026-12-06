@@ -1,6 +1,6 @@
 # GNN en el grafo completo: el resultado de verdad, con 5 semillas (como XGBoost).
-grafo: data\processed\amlworld_full.pt
-salida: results\gnn\full_sinpeso
+grafo: data/processed/amlworld_full.pt
+salida: results/gnn/full_sinpeso
 semillas: [0, 1, 2, 3, 4]
 inversas: true
 pos_weight: 1.0

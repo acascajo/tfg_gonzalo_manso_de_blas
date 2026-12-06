@@ -1,7 +1,7 @@
 # GNN en la ventana de desarrollo: solo para comprobar que el script funciona.
 # Los resultados de aquí NO valen para concluir (ver paso 5 del roadmap).
-grafo: data\processed\amlworld_dev.pt
-salida: results\gnn\dev
+grafo: data/processed/amlworld_dev.pt
+salida: results/gnn/dev
 semillas: [0]
 inversas: true
  

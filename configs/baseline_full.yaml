@@ -1,5 +1,5 @@
-grafo: data\processed\amlworld_full.pt
-salida: results\baseline\full
+grafo: data/processed/amlworld_full.pt
+salida: results/baseline/full
 semillas: [0, 1, 2, 3, 4]
 
 experimentos:

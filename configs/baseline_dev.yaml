@@ -1,5 +1,5 @@
-grafo: data\processed\amlworld_dev.pt
-salida: results\baseline\dev
+grafo: data/processed/amlworld_dev.pt
+salida: results/baseline/dev
 semillas: [0]
 
 experimentos:
