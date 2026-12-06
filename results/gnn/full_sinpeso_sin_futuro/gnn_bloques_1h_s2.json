@@ -1,0 +1,19 @@
+{
+  "f1": 0.18859138533178113,
+  "precision": 0.2817391304347826,
+  "recall": 0.14173228346456693,
+  "auc_pr": 0.13567838176357855,
+  "recall_fpr1": 0.4558180227471566,
+  "umbral": 0.20500963926315308,
+  "tn": 1013862,
+  "fp": 413,
+  "fn": 981,
+  "tp": 162,
+  "experimento": "gnn_bloques_1h",
+  "semilla": 2,
+  "horas": 1,
+  "bloques_val": 52,
+  "bloques_test": 56,
+  "pesos": "results\\gnn\\full_sinpeso\\gnn_s2.pt",
+  "t_total": 294.56815900001675
+}

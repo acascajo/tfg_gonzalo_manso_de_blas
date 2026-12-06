@@ -1,4 +1,4 @@
-gnn: configs/gnn_full_sinpeso.yaml  # la GNN sin peso (elegida en validación): grafo, modelo y pesos
+gnn: configs\gnn_full_sinpeso.yaml  # la GNN sin peso (elegida en validación): grafo, modelo y pesos
 semillas: [0, 1, 2, 3, 4]           # qué modelos se atacan (los 5 de results/gnn/full_sinpeso)
 max_casos: 200                      # transacciones detectadas que se atacan por modelo (todas si hay menos)
 salida: results/ataque/greedy_sinpeso

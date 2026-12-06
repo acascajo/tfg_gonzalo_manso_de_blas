@@ -1,0 +1,92 @@
+{
+  "semilla": 3,
+  "umbral": 0.430331826210022,
+  "detectadas": 148,
+  "atacadas": 148,
+  "validas": 147,
+  "recall_sin_ataque": 0.1294838145231846,
+  "curva": [
+    {
+      "presupuesto": 0,
+      "evasion": 0.0,
+      "recall_bajo_ataque": 0.1294838145231846
+    },
+    {
+      "presupuesto": 0.01,
+      "evasion": 0.0,
+      "recall_bajo_ataque": 0.1294838145231846
+    },
+    {
+      "presupuesto": 0.02,
+      "evasion": 0.19047619047619047,
+      "recall_bajo_ataque": 0.10482023080448279
+    },
+    {
+      "presupuesto": 0.05,
+      "evasion": 0.38095238095238093,
+      "recall_bajo_ataque": 0.08015664708578095
+    },
+    {
+      "presupuesto": 0.1,
+      "evasion": 0.5986394557823129,
+      "recall_bajo_ataque": 0.05196969426440743
+    },
+    {
+      "presupuesto": 0.2,
+      "evasion": 0.8435374149659864,
+      "recall_bajo_ataque": 0.020259372340362212
+    },
+    {
+      "presupuesto": 0.5,
+      "evasion": 0.9659863945578231,
+      "recall_bajo_ataque": 0.004404211378339617
+    },
+    {
+      "presupuesto": 1.0,
+      "evasion": 0.9659863945578231,
+      "recall_bajo_ataque": 0.004404211378339617
+    }
+  ],
+  "minutos": 0.1682766283333308,
+  "config": {
+    "gnn": "configs/gnn_full.yaml",
+    "semillas": [
+      0,
+      1,
+      2,
+      3,
+      4
+    ],
+    "max_casos": 200,
+    "salida": "results/ataque/greedy",
+    "coste": {
+      "alfa": 0.01,
+      "beta": 0.1,
+      "gamma": 1.0
+    },
+    "presupuesto_max": 1.0,
+    "max_pasos": 20,
+    "importes": [
+      0.01,
+      0.1,
+      0.5
+    ],
+    "candidatos": {
+      "conocidas": 10,
+      "ajenas": 10,
+      "max_mulas": 5
+    },
+    "vecinos_cuentas_nuevas": 100,
+    "trazas_completas": 10,
+    "presupuestos_curva": [
+      0,
+      0.01,
+      0.02,
+      0.05,
+      0.1,
+      0.2,
+      0.5,
+      1.0
+    ]
+  }
+}

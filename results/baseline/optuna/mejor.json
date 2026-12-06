@@ -1,0 +1,18 @@
+{
+  "experimento": "e2_importe_cuentas",
+  "prueba": 0,
+  "auc_pr_val": 0.1626804223240554,
+  "params": {
+    "max_depth": 6,
+    "learning_rate": 0.05,
+    "min_child_weight": 1.0,
+    "subsample": 0.8,
+    "colsample_bytree": 0.8,
+    "reg_lambda": 1.0,
+    "peso": 1.0
+  },
+  "arboles": 827,
+  "segundos": 242.1,
+  "pruebas": 50,
+  "semilla": 0
+}

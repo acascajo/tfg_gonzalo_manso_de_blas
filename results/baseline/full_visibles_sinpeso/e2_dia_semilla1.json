@@ -1,0 +1,48 @@
+{
+  "f1": 0.1373425436814303,
+  "precision": 0.1282245827010622,
+  "recall": 0.14785651793525809,
+  "auc_pr": 0.09042315513456099,
+  "recall_fpr1": 0.4409448818897638,
+  "umbral": 0.07895994931459427,
+  "tn": 1013126,
+  "fp": 1149,
+  "fn": 974,
+  "tp": 169,
+  "experimento": "e2_dia",
+  "semilla": 1,
+  "columnas": [
+    "log_importe_usd",
+    "origen_n_env",
+    "origen_vol_env",
+    "origen_n_rec",
+    "origen_vol_rec",
+    "destino_n_env",
+    "destino_vol_env",
+    "destino_n_rec",
+    "destino_vol_rec"
+  ],
+  "peso": 1.0,
+  "best_iteration": 464,
+  "t_entrenar": 111.26777590000711,
+  "t_puntuar_test": 1.0261691000050632,
+  "dias_vistas": {
+    "train": 5.565972222222222,
+    "val": 7.673611111111111,
+    "test": 10.0
+  },
+  "params": {
+    "n_estimators": 2000,
+    "learning_rate": 0.05,
+    "max_depth": 6,
+    "early_stopping_rounds": 50,
+    "eval_metric": "aucpr",
+    "tree_method": "hist",
+    "reg_lambda": 1.0,
+    "device": "cpu",
+    "n_jobs": 8,
+    "subsample": 0.8,
+    "colsample_bytree": 0.8
+  },
+  "grafo": "data/processed/amlworld_full.pt"
+}

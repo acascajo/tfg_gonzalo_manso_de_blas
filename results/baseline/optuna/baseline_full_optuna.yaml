@@ -1,0 +1,33 @@
+grafo: data/processed/amlworld_full.pt
+salida: results/baseline/full_optuna
+semillas:
+- 0
+- 1
+- 2
+- 3
+- 4
+peso: 1.0
+experimentos:
+  e2_importe_cuentas:
+  - log_importe_usd
+  - origen_n_env
+  - origen_vol_env
+  - origen_n_rec
+  - origen_vol_rec
+  - destino_n_env
+  - destino_vol_env
+  - destino_n_rec
+  - destino_vol_rec
+xgb:
+  n_estimators: 2000
+  learning_rate: 0.05
+  max_depth: 6
+  early_stopping_rounds: 50
+  eval_metric: aucpr
+  tree_method: hist
+  reg_lambda: 1.0
+  device: cpu
+  n_jobs: 8
+  subsample: 0.8
+  colsample_bytree: 0.8
+  min_child_weight: 1.0
