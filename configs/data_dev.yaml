@@ -1,5 +1,5 @@
 csv: data\raw\HI-Small_Trans.csv
-salida: data/processed/amlworld_dev.pt
+salida: data\processed\amlworld_dev.pt
 ventana:
   inicio: 5
   fin: 7

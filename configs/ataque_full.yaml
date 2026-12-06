@@ -1,8 +1,8 @@
 # Ataque greedy con capital limitado (modelo de amenaza del 4 de noviembre).
-gnn: configs/gnn_full.yaml          # de aquí salen el grafo, el modelo y dónde están los pesos
+gnn: configs\gnn_full.yaml          # de aquí salen el grafo, el modelo y dónde están los pesos
 semillas: [0, 1, 2, 3, 4]                       # qué modelos se atacan (para la curva final: [0, 1, 2, 3, 4])
 max_casos: 200                      # transacciones detectadas que se atacan por modelo (todas si hay menos)
-salida: results/ataque/greedy
+salida: results\ataque\greedy
  
 # Coste de cada acción, en fracción del importe que se quiere esconder
 coste:
