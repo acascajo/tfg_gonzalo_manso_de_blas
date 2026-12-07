@@ -15,6 +15,9 @@ from src.models.gnn import cargadores, construir, entrenar
 from src.optimizer import comun
 from src.utils.seeds import get_device, set_seed
 
+# Un salto de vecinos por capa: con 3 capas, el cargador tiene que muestrear 3 saltos
+VECINOS = {2: [100, 100], 3: [100, 100, 10]}
+
 
 def espacio(trial):
     lr = trial.suggest_float("lr", 1e-3, 1e-2, log=True)
@@ -32,11 +35,13 @@ def informar(trial, epoca, auc_pr, mejor):
         raise optuna.TrialPruned()
 
 
-def objetivo(trial, cfg, data, vs, loaders, device, semilla):
+def objetivo(trial, cfg, data, vs, device, semilla):
     modelo_cfg, lr = espacio(trial)
-    print(f"\nprueba {trial.number} | lr {lr:.4f} | {modelo_cfg}")
+    vecinos = VECINOS[modelo_cfg["capas"]]
+    print(f"\nprueba {trial.number} | lr {lr:.4f} | {modelo_cfg} | vecinos {vecinos}")
 
     set_seed(semilla)
+    loaders = cargadores(vs, {**cfg["cargador"], "num_vecinos": vecinos})
     modelo = construir(data, vs["train"], {**cfg["modelo"], **modelo_cfg}, device)
     inicio = time.perf_counter()
     r = entrenar(modelo, loaders, vs, data, cfg["inversas"],
@@ -52,6 +57,7 @@ def yaml_final(cfg, params):
     final["salida"] = "results/gnn/full_optuna"
     final["entrenamiento"]["lr"] = params.pop("lr")
     final["modelo"].update(params)
+    final["cargador"]["num_vecinos"] = VECINOS[params["capas"]]
     return final
 
 
@@ -68,7 +74,6 @@ def main():
     device = get_device()
     data = torch.load(comun.ROOT / cfg["grafo"], weights_only=False)["data"]
     vs = vistas(data, inversas=cfg["inversas"])
-    loaders = cargadores(vs, cfg["cargador"])
 
     # Las curvas van en zigzag, así que la poda compara la mejor AUC-PR hasta cada época
     poda = None if args.sin_poda else optuna.pruners.MedianPruner(n_startup_trials=4, n_warmup_steps=5)
@@ -79,8 +84,7 @@ def main():
               "capas": cfg["modelo"]["capas"], "dropout": cfg["modelo"]["dropout"]}
     comun.iniciales(est, [actual])
 
-    comun.lanzar(est, partial(objetivo, cfg=cfg, data=data, vs=vs, loaders=loaders,
-                              device=device, semilla=args.semilla),
+    comun.lanzar(est, partial(objetivo, cfg=cfg, data=data, vs=vs, device=device, semilla=args.semilla),
                  args.pruebas, args.horas)
 
     mejor = comun.guardar(est, salida, extra={"semilla": args.semilla})
