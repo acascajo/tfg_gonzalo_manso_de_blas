@@ -160,7 +160,11 @@ def entrenar(modelo, loaders, vs, data, inversas, t, device, tras_epoca=None):
     optimizador = torch.optim.Adam(modelo.parameters(), lr=t["lr"])
     y_va = vs["val"]["edge_label"].numpy()           # [S_val]
 
+    print(f"  parámetros {sum(p.numel() for p in modelo.parameters()):,} | "
+          f"capas {len(modelo.convs)} | vecinos {loaders['train'].link_sampler.num_neighbors}", flush=True)
+    
     historial, mejor, mejor_epoca, mejores_pesos, sin_mejora = [], -1.0, 0, None, 0
+
     for epoca in range(1, t["epocas"] + 1):
         loss, t_tr = entrenar_epoca(modelo, loaders["train"], vs["train"], data, inversas,
                                     optimizador, perdida, device)

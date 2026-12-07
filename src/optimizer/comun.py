@@ -2,8 +2,8 @@
 
 Cada script (scripts/buscar_xgb.py, scripts/buscar_gnn.py) solo define:
     - espacio(trial): qué se busca y en qué rango
-    - objetivo(trial): entrena con esos valores y devuelve la AUC-PR de validación
-    - a_yaml(params): el YAML final para lanzar las 5 semillas con la mejor configuración
+    - objetivo(trial, ...): entrena con esos valores y devuelve la AUC-PR de validación
+    - yaml_final(cfg, params): el YAML para lanzar las 5 semillas con la mejor configuración
 Lo demás (estudio guardado en disco, reanudar, resultados y figuras) está aquí.
 """
 import argparse
@@ -90,10 +90,9 @@ def lanzar(est, objetivo, n_pruebas, horas=None):
                  gc_after_trial=True)
 
 
-def guardar(est, salida, a_yaml, nombre_yaml, extra=None):
-    """Deja todo en ficheros: historial, mejor prueba, YAML para el siguiente paso y figuras.
+def guardar(est, salida, extra=None):
+    """Guarda el historial, la mejor prueba y las figuras.
 
-    a_yaml: función propia de cada script; recibe los mejores parámetros y devuelve el YAML final.
     extra: datos que se añaden a mejor.json (experimento, semilla...).
     Devuelve la mejor prueba (o None si ninguna ha terminado).
     """
@@ -113,10 +112,6 @@ def guardar(est, salida, a_yaml, nombre_yaml, extra=None):
     with open(salida / "mejor.json", "w", encoding="utf-8") as f:
         json.dump(resumen, f, indent=2, ensure_ascii=False)
 
-    # YAML listo para el siguiente paso (5 semillas con la mejor configuración, test una sola vez)
-    with open(salida / nombre_yaml, "w", encoding="utf-8") as f:
-        yaml.safe_dump(a_yaml(dict(mejor.params)), f, allow_unicode=True, sort_keys=False)
-
     print("\nLas 5 mejores pruebas (validación):")
     for t in sorted(completas, key=lambda t: t.value, reverse=True)[:5]:
         print(f"  prueba {t.number:3d} | AUC-PR val {t.value:.4f} | {t.params}")
@@ -124,6 +119,11 @@ def guardar(est, salida, a_yaml, nombre_yaml, extra=None):
 
     guardar_figuras(est, salida)          # al final: si falla una figura, lo demás ya está guardado
     return mejor
+
+
+def escribir_yaml(ruta, contenido):
+    with open(ruta, "w", encoding="utf-8") as f:
+        yaml.safe_dump(contenido, f, allow_unicode=True, sort_keys=False)
 
 
 # Textos de Optuna en la leyenda -> en castellano, para la memoria
