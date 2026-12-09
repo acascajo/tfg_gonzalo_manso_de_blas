@@ -1,0 +1,23 @@
+# Candidata A: prueba 5 de la búsqueda con Optuna (3 capas). 5 semillas, sin peso.
+# Máximo de épocas subido de 30 a 50: en la búsqueda su mejor época fue la 27.
+grafo: data/processed/amlworld_full.pt
+salida: results/gnn/full_t5
+semillas: [0, 1, 2, 3, 4]
+inversas: true
+
+cargador:
+  num_vecinos: [100, 100, 10]   # un número por capa; el tercer salto, más pequeño
+  lote_train: 2048
+  lote_eval: 1024
+
+modelo:
+  oculto: 64
+  capas: 3
+  dropout: 0.09731780206658125
+  final_dropout: 0.1
+
+entrenamiento:
+  epocas: 50
+  paciencia: 5
+  lr: 0.0018049045147764985
+  pos_weight: 1.0

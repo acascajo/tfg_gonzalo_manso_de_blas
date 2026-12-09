@@ -2,6 +2,7 @@
 
 Uso:
     python -m scripts.entrenar_gnn --config configs/gnn_dev.yaml
+    python -m scripts.entrenar_gnn --config configs/gnn_dev.yaml --semilla 2   # solo esa semilla
 
 Por cada semilla, en la carpeta `salida` del YAML:
     gnn_s{semilla}.json  nota en test, umbral, historial de épocas, tiempos y configuración
@@ -85,6 +86,7 @@ def entrenar_una_semilla(cfg, grafo_path, data, vs, semilla, device, salida):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--config", required=True)
+    ap.add_argument("--semilla", type=int, help="entrena solo esta semilla (por defecto, las del YAML)")
     args = ap.parse_args()
 
     with open(ROOT / args.config, encoding="utf-8") as f:
@@ -104,7 +106,8 @@ def main():
         print(f"{nombre}: {y.numel()} semillas, {int(y.sum())} ilícitas")
     print(f"Dispositivo: {device}\n")
 
-    for semilla in cfg["semillas"]:
+    semillas = cfg["semillas"] if args.semilla is None else [args.semilla]
+    for semilla in semillas:
         print(f"--- semilla {semilla} ---")
         entrenar_una_semilla(cfg, grafo_path, data, vs, semilla, device, salida)
         print()

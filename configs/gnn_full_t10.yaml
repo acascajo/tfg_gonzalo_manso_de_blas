@@ -1,0 +1,23 @@
+# Candidata B: prueba 10 de la búsqueda con Optuna (2 capas, oculto 128). 5 semillas, sin peso.
+# Máximo de épocas a 50, igual que la candidata A, para compararlas en las mismas condiciones.
+grafo: data/processed/amlworld_full.pt
+salida: results/gnn/full_t10
+semillas: [0, 1, 2, 3, 4]
+inversas: true
+
+cargador:
+  num_vecinos: [100, 100]
+  lote_train: 2048
+  lote_eval: 1024
+
+modelo:
+  oculto: 128
+  capas: 2
+  dropout: 0.02052505767453751
+  final_dropout: 0.1
+
+entrenamiento:
+  epocas: 50
+  paciencia: 5
+  lr: 0.0010421775229412604
+  pos_weight: 1.0
