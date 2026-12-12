@@ -10,6 +10,7 @@ from torch_geometric.loader import LinkNeighborLoader
  
 from src.attack.greedy import Subgrafo, Vecindario, atacar
 from src.data.amlworld import vistas
+from src.defense.filtro import Filtro
 from src.eval.metrics import umbral_optimo_f1
 from src.models.gnn import GINEAristas, attr_semillas
  
@@ -39,6 +40,13 @@ def main():
     data, meta = obj["data"], obj["meta"]
     vs = vistas(data, inversas=True)
     te, va = vs["test"], vs["val"]
+
+    defensa, dir_npz = None, ROOT / cfg_gnn["salida"]
+    if cfg.get("defensa"):
+        defensa = Filtro(data, meta, cfg["defensa"]["c"])
+        te, va = defensa.filtrar(te), defensa.filtrar(va)
+        dir_npz = ROOT / cfg["defensa"]["puntuaciones"]
+        print(f"Defensa: ignorar relaciones nuevas y pequeñas, c = {cfg['defensa']['c']}")
     vec = Vecindario.desde_vista(te["data"], cfg["vecinos_cuentas_nuevas"])
     x_mula = torch.from_numpy(((0.0 - meta["mu_x"]) / meta["std_x"]).astype(np.float32))
     mu_e, std_e = meta["mu_e"][0], meta["std_e"][0]
@@ -56,7 +64,7 @@ def main():
         modelo.load_state_dict(torch.load(ROOT / cfg_gnn["salida"] / f"gnn_s{semilla}.pt", map_location=device))
         modelo.eval()
  
-        npz = np.load(ROOT / cfg_gnn["salida"] / f"gnn_s{semilla}.npz")
+        npz = np.load(dir_npz / f"gnn_s{semilla}.npz")
         umbral = umbral_optimo_f1(va["edge_label"].numpy(), npz["p_val"])
         detectadas = np.flatnonzero((y_te == 1) & (npz["p_test"] >= umbral))
         casos = detectadas if len(detectadas) <= cfg["max_casos"] else \
@@ -85,7 +93,8 @@ def main():
             if len(conocidas) > k:
                 conocidas = rng.choice(conocidas, k, replace=False)
  
-            traza = atacar(modelo, sub0, a, umbral, conocidas, usd, escalar, vec, x_mula, cfg, device, rng)
+            traza = atacar(modelo, sub0, a, umbral, conocidas, usd, escalar, vec, x_mula, cfg, device, rng,
+                           defensa)
             traza.update({"id_tx": id_tx, "origen": origen, "destino": destino, "importe_usd": usd,
                           "umbral": umbral, "segundos": time.perf_counter() - t_caso,
                           "detectada_en_subgrafo_fijo": traza["puntuacion_inicial"] >= umbral})
@@ -98,7 +107,7 @@ def main():
                 print(f"  {i + 1}/{len(casos)} casos | evaden {100 * exitos:.0f} % | "
                       f"{(time.perf_counter() - t0) / 60:.1f} min", flush=True)
  
-        # --- La curva: tasa de evasión por presupuesto ---
+        #Tasa de evasión por presupuesto
         validos = [r for r in resultados if r["detectada_en_subgrafo_fijo"]]
         recall0 = len(detectadas) / int(y_te.sum())
         curva = []
