@@ -1,0 +1,4 @@
+gnn: configs/gnn_full_t10.yaml
+semillas: [0, 1, 2, 3, 4]
+valores_c: [0, 0.1, 0.5, 1.0]           
+salida: results/defensa/filtro_t10       

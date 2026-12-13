@@ -10,14 +10,22 @@ from torch_geometric.data import Data
 from torch_geometric.loader import LinkNeighborLoader
  
 from src.data.amlworld import vistas
+from src.defense.filtro import Filtro
 from src.eval.metrics import umbral_optimo_f1
 from src.models.gnn import GINEAristas, attr_semillas
  
 ROOT = Path(__file__).resolve().parents[1]
  
  
-def insertar_ataque(G, pasos, origen, importe_usd, escalar, x_mula):
-    """Copia del grafo de la vista con las transacciones del ataque (y sus copias al revés)."""
+def insertar_ataque(G, pasos, origen, importe_usd, escalar, x_mula, defensa=None):
+    """Copia del grafo de la vista con las transacciones del ataque (y sus copias al revés).
+    Con `defensa`, no entran los pagos que el banco ignoraría."""
+    if defensa is not None:
+        pasos = [p for p in pasos if not defensa.ignora_pago(
+            *((p["cuenta"], origen) if p["tipo"] == "recibe_de_mula" else (origen, p["cuenta"])),
+            p["importe_frac"] * importe_usd)]
+        if not pasos:
+            return G
     n = G.x.size(0)
     mulas = sorted({p["cuenta"] for p in pasos if p["cuenta"] < 0}, reverse=True)   # -1, -2, ...
     pos_mula = {m: n + i for i, m in enumerate(mulas)}
@@ -87,6 +95,11 @@ def main():
     data, meta = obj["data"], obj["meta"]
     vs = vistas(data, inversas=True)
     G, va = vs["test"]["data"], vs["val"]
+    defensa, dir_npz = None, ROOT / cfg_gnn["salida"]
+    if cfg.get("defensa"):                          # el banco puntúa con el grafo filtrado
+        defensa = Filtro(data, meta, cfg["defensa"]["c"])
+        G = defensa.filtrar(vs["test"])["data"]
+        dir_npz = ROOT / cfg["defensa"]["puntuaciones"]
     x_mula = torch.from_numpy(((0.0 - meta["mu_x"]) / meta["std_x"]).astype(np.float32))
     mu_e, std_e = meta["mu_e"][0], meta["std_e"][0]
  
@@ -100,7 +113,7 @@ def main():
         modelo = GINEAristas(data.x.size(1), data.edge_attr.size(1) + 1, **cfg_gnn["modelo"]).to(device)
         modelo.load_state_dict(torch.load(ROOT / cfg_gnn["salida"] / f"gnn_s{semilla}.pt", map_location=device))
         modelo.eval()
-        npz = np.load(ROOT / cfg_gnn["salida"] / f"gnn_s{semilla}.npz")
+        npz = np.load(dir_npz / f"gnn_s{semilla}.npz")
         umbral = umbral_optimo_f1(va["edge_label"].numpy(), npz["p_val"])
  
         print(f"--- semilla {semilla} --- umbral {umbral:.3f}")
@@ -112,7 +125,7 @@ def main():
             a = attr_semillas(data, torch.tensor([c["id_tx"]]), True)
             p_limpio = puntuar_repetido(modelo, G, c["origen"], c["destino"], a, num_vecinos,
                                         args.repeticiones, device)
-            G2 = insertar_ataque(G, c["pasos"], c["origen"], c["importe_usd"], escalar, x_mula)
+            G2 = insertar_ataque(G, c["pasos"], c["origen"], c["importe_usd"], escalar, x_mula, defensa)
             p_atacado = puntuar_repetido(modelo, G2, c["origen"], c["destino"], a, num_vecinos,
                                          args.repeticiones, device)
             filas.append({"id_tx": c["id_tx"], "p_fijo_final": c["puntuacion_final"],
