@@ -8,7 +8,7 @@ import torch
 import yaml
 from torch_geometric.loader import LinkNeighborLoader
  
-from src.attack.greedy import Subgrafo, Vecindario, atacar
+from src.attack.greedy import Vecindario, atacar, subgrafo_de_lote
 from src.data.amlworld import vistas
 from src.defense.filtro import Filtro
 from src.eval.metrics import umbral_optimo_f1
@@ -47,7 +47,7 @@ def main():
         te, va = defensa.filtrar(te), defensa.filtrar(va)
         dir_npz = ROOT / cfg["defensa"]["puntuaciones"]
         print(f"Defensa: ignorar relaciones nuevas y pequeñas, c = {cfg['defensa']['c']}")
-    vec = Vecindario.desde_vista(te["data"], cfg["vecinos_cuentas_nuevas"])
+    vec = Vecindario(te["data"], cfg["vecinos_cuentas_nuevas"])
     x_mula = torch.from_numpy(((0.0 - meta["mu_x"]) / meta["std_x"]).astype(np.float32))
     mu_e, std_e = meta["mu_e"][0], meta["std_e"][0]
  
@@ -85,7 +85,7 @@ def main():
             origen, destino = (int(v) for v in ei[:, id_tx])
             usd = float(np.expm1(data.edge_attr[id_tx, 0].item() * std_e + mu_e))
             a = attr_semillas(data, torch.tensor([id_tx]), True)               # [1, 2]
-            sub0 = Subgrafo.desde_lote(lote)
+            sub0 = subgrafo_de_lote(lote)
  
             conocidas = torch.unique(ei[1, ei[0] == origen]).numpy()
             conocidas = conocidas[conocidas != destino]

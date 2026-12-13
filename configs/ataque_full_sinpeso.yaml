@@ -8,6 +8,7 @@ coste:
   alfa: 0.01                        # por cada transacción (comisiones y rastro)
   beta: 0.10                        # por cada mula nueva
   gamma: 1.0                        # por cada dólar enviado a una cuenta que no es suya (lo pierde)
+  comision_mula: 0                  # sin comisión: así se lanzó este ataque
 presupuesto_max: 1.0                # como mucho, gasta el 100 % de lo que esconde
 max_pasos: 20                       # como mucho, 20 transacciones añadidas por caso
  

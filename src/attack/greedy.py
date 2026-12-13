@@ -1,32 +1,20 @@
 """Ataque greedy con coste contra la GNN.
-
-El atacante solo puede añadir transacciones desde su cuenta o sus mulas. En cada paso prueba
-varias acciones y se queda con la que más baja la puntuación por unidad de coste.
 """
-from dataclasses import dataclass
-
 import numpy as np
 import torch
 from torch_geometric.data import Batch, Data
 
 
-@dataclass
 class Subgrafo:
     """Subgrafo fijo de una transacción, que el atacante va modificando."""
-    x: torch.Tensor
-    edge_index: torch.Tensor
-    edge_attr: torch.Tensor
-    n_id: torch.Tensor          # id global de cada cuenta; las mulas son negativas
-    semilla: torch.Tensor       # posiciones locales de origen y destino
-    cargados: frozenset         # cuentas que ya tienen dentro sus propios vecinos
 
-    @classmethod
-    def desde_lote(cls, batch):
-        # Con 2 saltos, las cuentas del segundo salto llegan sin sus vecinos
-        cargados = frozenset(batch.edge_index[1].unique().tolist()) | \
-            frozenset(batch.edge_label_index.view(-1).tolist())
-        return cls(batch.x, batch.edge_index, batch.edge_attr, batch.n_id.clone(),
-                   batch.edge_label_index.clone(), cargados)
+    def __init__(self, x, edge_index, edge_attr, n_id, semilla, cargados):
+        self.x = x
+        self.edge_index = edge_index
+        self.edge_attr = edge_attr
+        self.n_id = n_id                # id global de cada cuenta; las mulas son negativas
+        self.semilla = semilla          # posiciones locales de origen y destino
+        self.cargados = cargados        # cuentas que ya tienen dentro sus propios vecinos
 
     def a_data(self):
         return Data(x=self.x, edge_index=self.edge_index, edge_attr=self.edge_attr,
@@ -37,23 +25,28 @@ class Subgrafo:
         return int(pos[0]) if len(pos) > 0 else None
 
 
-@dataclass
-class Vecindario:
-    """Aristas de la vista ordenadas por destino, para saber rápido quién paga a cada cuenta."""
-    fuente: torch.Tensor
-    attr: torch.Tensor
-    ptr: torch.Tensor
-    x_global: torch.Tensor
-    max_vecinos: int = 100
+def subgrafo_de_lote(batch):
+    """El Subgrafo de un lote de LinkNeighborLoader con una sola transacción."""
+    # Con 2 saltos, las cuentas del segundo salto llegan sin sus vecinos
+    cargados = frozenset(batch.edge_index[1].unique().tolist()) | \
+        frozenset(batch.edge_label_index.view(-1).tolist())
+    return Subgrafo(batch.x, batch.edge_index, batch.edge_attr, batch.n_id.clone(),
+                    batch.edge_label_index.clone(), cargados)
 
-    @classmethod
-    def desde_vista(cls, grafo_vista, max_vecinos=100):
-        ei, attr = grafo_vista.edge_index, grafo_vista.edge_attr
+
+class Vecindario:
+    """Aristas de la vista ordenadas por destino, para saber quién paga a cada cuenta."""
+
+    def __init__(self, grafo_vista, max_vecinos=100):
+        ei = grafo_vista.edge_index
         orden = torch.argsort(ei[1], stable=True)
         cuenta = torch.bincount(ei[1], minlength=grafo_vista.num_nodes)
-        ptr = torch.zeros(grafo_vista.num_nodes + 1, dtype=torch.long)
-        ptr[1:] = torch.cumsum(cuenta, 0)
-        return cls(ei[0, orden], attr[orden], ptr, grafo_vista.x, max_vecinos)
+        self.fuente = ei[0, orden]
+        self.attr = grafo_vista.edge_attr[orden]
+        self.ptr = torch.zeros(grafo_vista.num_nodes + 1, dtype=torch.long)
+        self.ptr[1:] = torch.cumsum(cuenta, 0)
+        self.x_global = grafo_vista.x
+        self.max_vecinos = max_vecinos
 
     def entrantes(self, d, rng):
         """Hasta max_vecinos aristas que llegan a la cuenta d."""
@@ -64,20 +57,17 @@ class Vecindario:
         return self.fuente[idx], self.attr[idx]
 
 
-@dataclass
 class Accion:
-    tipo: str          # paga_conocida | paga_ajena | paga_mula | recibe_de_mula
-    cuenta: int
-    frac: float        # importe, en fracción de lo que se esconde
-    coste: float
-    mula_nueva: bool = False
+    def __init__(self, tipo, cuenta, frac, coste, mula_nueva=False):
+        self.tipo = tipo                # paga_conocida | paga_ajena | paga_mula | recibe_de_mula
+        self.cuenta = cuenta
+        self.frac = frac                # importe, en fracción de lo que se esconde
+        self.coste = coste
+        self.mula_nueva = mula_nueva
 
 
 def con_cuenta(sub, n_id, vec, x_mula, rng):
     """(subgrafo, posición) con la cuenta n_id dentro y con sus propios vecinos.
-
-    Una mula nueva entra sin historial. Una cuenta del segundo salto recibe sus vecinos,
-    porque al recibir un pago del atacante pasa a estar a un salto.
     """
     pos = sub.posicion(n_id)
     if pos is not None and pos in sub.cargados:
@@ -121,9 +111,6 @@ def con_pago(sub, de, a, importe_esc):
 def aplicar(sub, acc, origen_local, importe_usd, escalar, vec, x_mula, rng, cache,
             defensa=None, origen_global=None):
     """El subgrafo después de la acción.
-
-    `cache` guarda las cuentas ya añadidas en este paso. Si hay `defensa` y el banco ignoraría
-    el pago, la acción no cambia nada.
     """
     if defensa is not None:
         de, a = (acc.cuenta, origen_global) if acc.tipo == "recibe_de_mula" else (origen_global, acc.cuenta)
@@ -140,20 +127,22 @@ def aplicar(sub, acc, origen_local, importe_usd, escalar, vec, x_mula, rng, cach
 
 def candidatos(conocidas, n_cuentas, mulas, sig_mula, cfg, rng):
     """Acciones que se prueban en un paso."""
-    alfa, beta, gamma = cfg["coste"]["alfa"], cfg["coste"]["beta"], cfg["coste"]["gamma"]
+    c = cfg["coste"]
+    alfa, beta, gamma, delta = c["alfa"], c["beta"], c["gamma"], c["comision_mula"]
     ajenas = rng.integers(n_cuentas, size=cfg["candidatos"]["ajenas"])
     out = []
     for frac in cfg["importes"]:
+        mula = alfa + delta * frac
         for d in conocidas:
             out.append(Accion("paga_conocida", int(d), frac, alfa + gamma * frac))
         for d in ajenas:
             out.append(Accion("paga_ajena", int(d), frac, alfa + gamma * frac))
         for m in mulas:
-            out.append(Accion("paga_mula", m, frac, alfa))
-            out.append(Accion("recibe_de_mula", m, frac, alfa))
+            out.append(Accion("paga_mula", m, frac, mula))
+            out.append(Accion("recibe_de_mula", m, frac, mula))
         if len(mulas) < cfg["candidatos"]["max_mulas"]:
-            out.append(Accion("paga_mula", sig_mula, frac, alfa + beta, True))
-            out.append(Accion("recibe_de_mula", sig_mula, frac, alfa + beta, True))
+            out.append(Accion("paga_mula", sig_mula, frac, mula + beta, True))
+            out.append(Accion("recibe_de_mula", sig_mula, frac, mula + beta, True))
     return out
 
 
