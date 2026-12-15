@@ -142,7 +142,7 @@ def main():
         # Candidatos de cada tipo de acción
         visibles = data.edge_split <= 2
         conocidas = torch.unique(ei[1, (ei[0] == origen) & visibles]).numpy()
-        conocidas = conocidas[conocidas != destino]
+        conocidas = conocidas[(conocidas != destino) & (conocidas != origen)]
         traza = {"id_tx": id_tx, "origen": origen, "destino": destino, "importe_usd": usd,
                  "umbral": umbral, "puntuacion_inicial": p0, "acciones": {}}
 

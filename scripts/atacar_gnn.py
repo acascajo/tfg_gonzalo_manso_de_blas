@@ -86,16 +86,19 @@ def main():
             usd = float(np.expm1(data.edge_attr[id_tx, 0].item() * std_e + mu_e))
             a = attr_semillas(data, torch.tensor([id_tx]), True)               # [1, 2]
             sub0 = subgrafo_de_lote(lote)
+            rng_caso = np.random.default_rng([semilla, id_tx])   # azar propio: un caso no cambia a los demás
  
             conocidas = torch.unique(ei[1, ei[0] == origen]).numpy()
-            conocidas = conocidas[conocidas != destino]
+            conocidas = conocidas[(conocidas != destino) & (conocidas != origen)]   # sin autopagos
+            n_conocidas = len(conocidas)
             k = cfg["candidatos"]["conocidas"]
-            if len(conocidas) > k:
-                conocidas = rng.choice(conocidas, k, replace=False)
+            if n_conocidas > k:
+                conocidas = rng_caso.choice(conocidas, k, replace=False)
  
-            traza = atacar(modelo, sub0, a, umbral, conocidas, usd, escalar, vec, x_mula, cfg, device, rng,
+            traza = atacar(modelo, sub0, a, umbral, conocidas, usd, escalar, vec, x_mula, cfg, device, rng_caso,
                            defensa)
             traza.update({"id_tx": id_tx, "origen": origen, "destino": destino, "importe_usd": usd,
+                          "n_conocidas": n_conocidas,
                           "umbral": umbral, "segundos": time.perf_counter() - t_caso,
                           "detectada_en_subgrafo_fijo": traza["puntuacion_inicial"] >= umbral})
             if i < cfg["trazas_completas"]:
