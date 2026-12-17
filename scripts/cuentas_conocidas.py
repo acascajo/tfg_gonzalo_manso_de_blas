@@ -1,18 +1,5 @@
 """¿El modelo detecta blanqueo o recuerda cuentas que ya blanquearon en train?
 
-Parte test en dos grupos:
-    cuenta conocida  el origen o el destino aparece en alguna transacción ilícita de train
-    cuentas nuevas   ni el origen ni el destino aparecen en ninguna
-
-y compara en cada grupo:
-    AUC-PR       depende de la proporción de blanqueo del grupo: solo compara modelos DENTRO de un grupo
-    ROC-AUC y recall al 1 % y al 0,1 % FPR   no dependen de esa proporción: sirven para comparar los
-                 dos grupos (ROC-AUC solo para eso: como métrica principal se descartó por el desbalance)
-    exhaustividad y % de falsas alarmas (falsas / legales) con el umbral elegido en validación
-
-Uso:
-    python -m scripts.cuentas_conocidas
-
 Escribe results/cuentas_conocidas.md.
 """
 from pathlib import Path
@@ -30,7 +17,7 @@ GRAFO = "data/processed/amlworld_full.pt"
 # Modelo -> (carpeta, nombre de cada semilla)
 MODELOS = {
     "XGBoost (e2, sin peso)": ("results/baseline/full_sinpeso", "e2_importe_cuentas_semilla{}"),
-    "GNN (sin peso)": ("results/gnn/full_sinpeso", "gnn_s{}"),
+     "GNN t10 (final)": ("results/gnn/full_t10", "gnn_s{}")
 }
 SEMILLAS = [0, 1, 2, 3, 4]
 # (clave, decimales) de cada columna de la segunda tabla
