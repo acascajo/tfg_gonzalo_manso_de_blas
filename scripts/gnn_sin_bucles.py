@@ -16,10 +16,11 @@ ROOT = Path(__file__).resolve().parents[1]
 
 
 def sin(vista, quitar):
-    # quitar va por edge_id, así se quitan las dos copias de cada transacción
+    # quitar va por edge_id, así se quitan las dos copias de cada transacción.
     grafo = vista["data"]
     nueva = dict(vista)
-    nueva["data"] = grafo.edge_subgraph(~quitar[grafo.edge_id])
+    quedan = torch.logical_not(quitar[grafo.edge_id])
+    nueva["data"] = grafo.edge_subgraph(quedan).contiguous()
     return nueva
 
 
