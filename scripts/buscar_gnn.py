@@ -54,7 +54,7 @@ def objetivo(trial, cfg, data, vs, device, semilla):
 
 def yaml_final(cfg, params):
     final = copy.deepcopy(cfg)
-    final["salida"] = "results/gnn/full_optuna"
+    final["salida"] = "results/gnn/full_optuna_sin_bucles"
     final["entrenamiento"]["lr"] = params.pop("lr")
     final["modelo"].update(params)
     final["cargador"]["num_vecinos"] = VECINOS[params["capas"]]
@@ -73,7 +73,7 @@ def main():
 
     device = get_device()
     data = torch.load(comun.ROOT / cfg["grafo"], weights_only=False)["data"]
-    vs = vistas(data, inversas=cfg["inversas"])
+    vs = vistas(data, inversas=cfg["inversas"], sin_bucles=cfg.get("sin_bucles", False))
 
     # Las curvas van en zigzag, así que la poda compara la mejor AUC-PR hasta cada época
     poda = None if args.sin_poda else optuna.pruners.MedianPruner(n_startup_trials=4, n_warmup_steps=5)
