@@ -3,7 +3,6 @@
 Nodo = cuenta, arista = transacción. La tarea es clasificar aristas.
 
 Orden: cargar → truncar → ventana → split → agregaciones → escalado.
-Las agregaciones y el escalado van después del split y usan solo train.
 """
 from pathlib import Path
 
@@ -227,7 +226,7 @@ def build_graph(ruta_csv: Path, truncar_dia: int = 10, ventana_inicio: int | Non
     return data, meta
 
 
-def vistas(data: Data, inversas: bool = False) -> dict:
+def vistas(data: Data, inversas: bool = False, sin_bucles: bool = False) -> dict:
     """Las tres vistas: qué aristas se ven (para pasar mensajes) y cuáles se predicen.
 
         train → ve train,             predice train
@@ -235,6 +234,7 @@ def vistas(data: Data, inversas: bool = False) -> dict:
         test  → ve todo,              predice test
 
     Con inversas=True, el grafo de mensajes lleva además una copia al revés de cada arista.
+    Con sin_bucles=True, el grafo de mensajes no lleva las transacciones de una cuenta a sí misma.
     """
     s = data.edge_split
     ve = {'train': s == 0, 'val': s <= 1, 'test': s <= 2}
@@ -242,9 +242,13 @@ def vistas(data: Data, inversas: bool = False) -> dict:
 
     out = {}
     for nombre in ('train', 'val', 'test'):
-        assert not (predice[nombre] & ~ve[nombre]).any()
+        no_se_ve = torch.logical_not(ve[nombre])
+        assert not (predice[nombre] & no_se_ve).any()      # todo lo que se predice se ve
 
-        grafo = data.edge_subgraph(ve[nombre])
+        mensajes = ve[nombre]
+        if sin_bucles:
+            mensajes = mensajes & (data.edge_index[0] != data.edge_index[1])
+        grafo = data.edge_subgraph(mensajes)
         del grafo.edge_label, grafo.edge_split          # las etiquetas no entran en el grafo de mensajes
         if inversas:
             grafo = con_inversas(grafo)

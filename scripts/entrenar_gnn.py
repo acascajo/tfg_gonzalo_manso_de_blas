@@ -1,16 +1,4 @@
 """Entrena la GNN con varias semillas y guarda los resultados como el baseline.
-
-Uso:
-    python -m scripts.entrenar_gnn --config configs/gnn_dev.yaml
-    python -m scripts.entrenar_gnn --config configs/gnn_dev.yaml --semilla 2   # solo esa semilla
-
-Por cada semilla, en la carpeta `salida` del YAML:
-    gnn_s{semilla}.json  nota en test, umbral, historial de épocas, tiempos y configuración
-    gnn_s{semilla}.npz   p_val, p_test, ids_val, ids_test (mismo orden que los .npz del baseline)
-    gnn_s{semilla}.pt    pesos de la mejor época (según la AUC-PR de validación)
-
-Protocolo (igual que XGBoost): se entrena en train; validación decide la mejor
-época y el umbral; test solo se mira al final, una vez.
 """
 import argparse
 import json
@@ -99,7 +87,7 @@ def main():
 
     obj = torch.load(grafo_path, weights_only=False)
     data = obj["data"]
-    vs = vistas(data, inversas=cfg["inversas"])
+    vs = vistas(data, inversas=cfg["inversas"], sin_bucles=cfg.get("sin_bucles", False))
 
     for nombre in ("train", "val", "test"):
         y = vs[nombre]["edge_label"]

@@ -1,0 +1,23 @@
+# Candidata B (t10) reentrenada sin bucles en el grafo de mensajes. Lo demás, igual que gnn_full_t10.yaml.
+grafo: data/processed/amlworld_full.pt
+salida: results/gnn/full_t10_sin_bucles_reentreno
+semillas: [0, 1, 2, 3, 4]
+inversas: true
+sin_bucles: true
+
+cargador:
+  num_vecinos: [100, 100]
+  lote_train: 2048
+  lote_eval: 1024
+
+modelo:
+  oculto: 128
+  capas: 2
+  dropout: 0.02052505767453751
+  final_dropout: 0.1
+
+entrenamiento:
+  epocas: 50
+  paciencia: 5
+  lr: 0.0010421775229412604
+  pos_weight: 1.0

@@ -17,7 +17,7 @@ GRAFO = "data/processed/amlworld_full.pt"
 # Modelo -> (carpeta, nombre de cada semilla)
 MODELOS = {
     "XGBoost (e2, sin peso)": ("results/baseline/full_sinpeso", "e2_importe_cuentas_semilla{}"),
-     "GNN t10 (final)": ("results/gnn/full_t10", "gnn_s{}")
+    "GNN t10 (final)": ("results/gnn/full_t10", "gnn_s{}"),
 }
 SEMILLAS = [0, 1, 2, 3, 4]
 # (clave, decimales) de cada columna de la segunda tabla
