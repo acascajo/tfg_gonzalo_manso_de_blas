@@ -1,0 +1,23 @@
+# GNN sin bucles con los hiperparámetros de su propia búsqueda (optuna_sin_bucles, prueba 11). 5 semillas, sin peso.
+grafo: data/processed/amlworld_full.pt
+salida: results/gnn/full_optuna_sin_bucles
+semillas: [0, 1, 2, 3, 4]
+inversas: true
+sin_bucles: true
+
+cargador:
+  num_vecinos: [100, 100, 10]
+  lote_train: 2048
+  lote_eval: 1024
+
+modelo:
+  oculto: 64
+  capas: 3
+  dropout: 0.09062014544918884
+  final_dropout: 0.1
+
+entrenamiento:
+  epocas: 50
+  paciencia: 5
+  lr: 0.0014116545431474073
+  pos_weight: 1.0

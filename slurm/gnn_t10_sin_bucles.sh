@@ -15,7 +15,6 @@ nvidia-smi
 export OMP_NUM_THREADS=$SLURM_CPUS_PER_TASK
 source ~/venvs/tfg/bin/activate
 cd ~/tfg
-echo "commit: $(git rev-parse --short HEAD)"
 git status --short
-/usr/bin/time -v python -m scripts.entrenar_gnn --config configs/gnn_full_t10_sin_bucles.yaml --semilla $SLURM_ARRAY_TASK_ID
+/usr/bin/time -v python -m scripts.entrenar_gnn --config configs/gnn_full_optuna_sin_bucles.yaml --semilla $SLURM_ARRAY_TASK_ID
 date
