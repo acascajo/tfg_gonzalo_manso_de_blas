@@ -81,3 +81,5 @@ htmlcov/
 
 # Puntuaciones: grandes y se regeneran
 *.npz
+
+results/**/casos.json
