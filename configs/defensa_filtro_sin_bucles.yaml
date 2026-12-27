@@ -1,0 +1,5 @@
+# Defensa 1 sin ataque con el modelo sin bucles: lo que cuesta, para cada c (igual que defensa_filtro_t10.yaml).
+gnn: configs/gnn_full_optuna_sin_bucles.yaml
+semillas: [0, 1, 2, 3, 4]
+valores_c: [0, 0.1, 0.5, 1.0]
+salida: results/defensa/filtro_sin_bucles

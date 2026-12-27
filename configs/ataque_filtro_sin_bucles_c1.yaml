@@ -1,0 +1,31 @@
+# Ataque greedy con capital limitado contra el modelo final sin bucles (3 capas), DEFENDIDO con el filtro de relaciones nuevas y pequeñas, c = 1.
+# Igual que ataque_full_t10.yaml: mismos costes, casos y reglas; solo cambian el modelo (gnn) y la salida.
+# Los vecinos que entran con cada cuenta que conecta el atacante salen del modelo (num_vecinos), uno por salto.
+gnn: configs/gnn_full_optuna_sin_bucles.yaml   # grafo, modelo, pesos y num_vecinos [100, 100, 10]
+semillas: [0, 1, 2, 3, 4]           # los cinco modelos de results/gnn/full_optuna_sin_bucles
+max_casos: 200                      # transacciones detectadas que se atacan por modelo (todas si hay menos)
+salida: results/ataque/greedy_sin_bucles_c1
+
+# Coste de cada acción, en fracción del importe que se quiere esconder
+coste:
+  alfa: 0.01                        # por cada transacción (comisiones y rastro)
+  beta: 0.10                        # por cada mula nueva
+  gamma: 1.0                        # por cada dólar enviado a una cuenta que no es suya (lo pierde)
+  comision_mula: 0.1                # por cada dólar que pasa por una mula (lo que se queda la mula)
+presupuesto_max: 1.0                # como mucho, gasta el 100 % de lo que esconde
+max_pasos: 20                       # como mucho, 20 transacciones añadidas por caso
+
+importes: [0.01, 0.1, 0.5]          # tamaños de pago que prueba, en fracción de lo escondido
+candidatos:
+  conocidas: 10                     # cuentas a las que ya pagaba (como mucho)
+  ajenas: 10                        # cuentas al azar, nuevas en cada paso
+  max_mulas: 5                      # mulas que puede llegar a crear
+
+trazas_completas: 10                # casos que guardan su subgrafo entero (para el visualizador)
+presupuestos_curva: [0, 0.01, 0.02, 0.05, 0.1, 0.2, 0.5, 1.0]
+
+# Defensa 1 (src/defense/filtro.py). Las puntuaciones las guarda antes scripts/defensa_filtro.
+# El atacante conoce la defensa: el greedy no elige pagos que el banco ignoraría.
+defensa:
+  c: 1
+  puntuaciones: results/defensa/filtro_sin_bucles/c1
