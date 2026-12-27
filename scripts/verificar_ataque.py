@@ -93,7 +93,7 @@ def main():
  
     obj = torch.load(ROOT / cfg_gnn["grafo"], weights_only=False)
     data, meta = obj["data"], obj["meta"]
-    vs = vistas(data, inversas=True)
+    vs = vistas(data, inversas=True, sin_bucles=cfg_gnn.get("sin_bucles", False))
     G, va = vs["test"]["data"], vs["val"]
     defensa, dir_npz = None, ROOT / cfg_gnn["salida"]
     if cfg.get("defensa"):                          # el banco puntúa con el grafo filtrado

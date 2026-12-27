@@ -33,7 +33,7 @@ def main():
 
     obj = torch.load(ROOT / cfg_gnn["grafo"], weights_only=False)
     data, meta = obj["data"], obj["meta"]
-    vs = vistas(data, inversas=True)
+    vs = vistas(data, inversas=True, sin_bucles=cfg_gnn.get("sin_bucles", False))
     y_va, y_te = vs["val"]["edge_label"].numpy(), vs["test"]["edge_label"].numpy()
 
     tabla = []

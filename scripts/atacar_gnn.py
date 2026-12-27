@@ -38,7 +38,8 @@ def main():
  
     obj = torch.load(ROOT / cfg_gnn["grafo"], weights_only=False)
     data, meta = obj["data"], obj["meta"]
-    vs = vistas(data, inversas=True)
+    sin_bucles = cfg_gnn.get("sin_bucles", False)          # el modelo se entrenó sin bucles: no los ve
+    vs = vistas(data, inversas=True, sin_bucles=sin_bucles)
     te, va = vs["test"], vs["val"]
 
     defensa, dir_npz = None, ROOT / cfg_gnn["salida"]
@@ -47,7 +48,11 @@ def main():
         te, va = defensa.filtrar(te), defensa.filtrar(va)
         dir_npz = ROOT / cfg["defensa"]["puntuaciones"]
         print(f"Defensa: ignorar relaciones nuevas y pequeñas, c = {cfg['defensa']['c']}")
-    vec = Vecindario(te["data"], cfg["vecinos_cuentas_nuevas"])
+    # Los vecinos que entran con cada cuenta que conecta el atacante salen del modelo: uno por capa
+    num_vecinos = cfg_gnn["cargador"]["num_vecinos"]
+    if "vecinos_cuentas_nuevas" in cfg and cfg["vecinos_cuentas_nuevas"] != num_vecinos[1]:
+        raise ValueError(f"vecinos_cuentas_nuevas = {cfg['vecinos_cuentas_nuevas']} y el modelo usa {num_vecinos}")
+    vec = Vecindario(te["data"], num_vecinos=num_vecinos)
     x_mula = torch.from_numpy(((0.0 - meta["mu_x"]) / meta["std_x"]).astype(np.float32))
     mu_e, std_e = meta["mu_e"][0], meta["std_e"][0]
  
@@ -96,7 +101,7 @@ def main():
                 conocidas = rng_caso.choice(conocidas, k, replace=False)
  
             traza = atacar(modelo, sub0, a, umbral, conocidas, usd, escalar, vec, x_mula, cfg, device, rng_caso,
-                           defensa)
+                           defensa, sin_bucles)
             traza.update({"id_tx": id_tx, "origen": origen, "destino": destino, "importe_usd": usd,
                           "n_conocidas": n_conocidas,
                           "umbral": umbral, "segundos": time.perf_counter() - t_caso,
