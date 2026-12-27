@@ -1,7 +1,13 @@
 """Ataque a t10 con la evasión verificada, y la defensa comparada semilla a semilla con 'sin defensa'."""
+import argparse
+
 import numpy as np
 
-from scripts.tablas import CARPETAS, SEMILLAS, leer, md
+from scripts.tablas import SEMILLAS, carpetas, leer, md
+
+ap = argparse.ArgumentParser()
+ap.add_argument("--prefijo", default="greedy_t10")
+CARPETAS = carpetas(ap.parse_args().prefijo)
 
 
 def banco(carpeta):

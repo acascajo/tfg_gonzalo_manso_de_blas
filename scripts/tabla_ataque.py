@@ -1,5 +1,11 @@
 """Curva del ataque (subgrafo fijo) por escenario: media ± desviación de las 5 semillas."""
-from scripts.tablas import CARPETAS, SEMILLAS, leer, md
+import argparse
+
+from scripts.tablas import SEMILLAS, carpetas, leer, md
+
+ap = argparse.ArgumentParser()
+ap.add_argument("--prefijo", default="greedy_t10")
+CARPETAS = carpetas(ap.parse_args().prefijo)
 
 for nombre, carpeta in CARPETAS.items():
     rs = [leer(carpeta, s, "resumen.json") for s in SEMILLAS]

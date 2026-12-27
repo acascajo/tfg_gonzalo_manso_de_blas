@@ -13,7 +13,8 @@ ILICITAS_TEST = 1143
 MODELOS = {
     "XGBoost (e2, sin peso)": ("results/baseline/full_sinpeso", "e2_importe_cuentas_semilla*.json"),
     "GNN (sin peso)": ("results/gnn/full_sinpeso", "gnn_s*.json"),
-    "GNN t10 (final)": ("results/gnn/full_t10", "gnn_s*.json"),
+    "GNN t10 (con bucles)": ("results/gnn/full_t10", "gnn_s*.json"),
+    "GNN sin bucles (final)": ("results/gnn/full_optuna_sin_bucles", "gnn_s*.json"),
 }
 
 # (clave, título, decimales, porcentaje)

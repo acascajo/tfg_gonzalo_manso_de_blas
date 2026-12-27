@@ -1,9 +1,14 @@
 """Acciones del atacante en los casos que se esconden (subgrafo fijo), por escenario."""
+import argparse
 from collections import Counter
 
 import numpy as np
 
-from scripts.tablas import CARPETAS, SEMILLAS, leer, md
+from scripts.tablas import SEMILLAS, carpetas, leer, md
+
+ap = argparse.ArgumentParser()
+ap.add_argument("--prefijo", default="greedy_t10")
+CARPETAS = carpetas(ap.parse_args().prefijo)
 
 for nombre, carpeta in CARPETAS.items():
     tipos = Counter()
