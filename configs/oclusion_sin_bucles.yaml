@@ -1,0 +1,12 @@
+# Oclusión de casos del ataque contra el modelo sin bucles (3 capas), semilla 0. Mismas reglas que oclusion_t10.yaml.
+# Necesita antes el ataque (slurm/ataque_defensa_sin_bucles.sh).
+gnn: configs/gnn_full_optuna_sin_bucles.yaml
+semilla: 0
+casos: results/ataque/greedy_sin_bucles/s0/casos.json
+salida: results/oclusion/sin_bucles
+
+por_tipo: 5                 # casos escondidos y no escondidos (los que haya, si son menos)
+semilla_seleccion: 0
+muestras: 5                 # muestras de vecinos por caso
+semilla_muestras: 1000      # la muestra r usa semilla_muestras + r
+umbral_ruido: 0.1           # en logit: menos de un ~10 % de cambio en las odds
